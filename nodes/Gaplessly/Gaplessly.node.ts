@@ -110,7 +110,7 @@ export class Gaplessly implements INodeType {
 				type: 'options',
 				noDataExpression: true,
 				displayOptions: { show: { resource: ['event'] } },
-				options: [{ name: 'Get', value: 'get', action: 'Get an event', description: 'A booking, guest or till check event by its ID, as Gaplessly sent it (kept for 30 days)' }],
+				options: [{ name: 'Get', value: 'get', action: 'Get an event', description: 'A booking, guest, till check, message or enquiry event by its ID, as Gaplessly sent it (kept for 30 days)' }],
 				default: 'get',
 			},
 			{

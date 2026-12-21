@@ -6,6 +6,7 @@ import type {
 	INodeTypeDescription,
 	IWebhookFunctions,
 	IWebhookResponseData,
+	NodeApiError,
 } from 'n8n-workflow';
 import { NodeConnectionTypes } from 'n8n-workflow';
 import { gaplesslyRequest } from '../Gaplessly/GenericFunctions';
@@ -24,7 +25,7 @@ export class GaplesslyTrigger implements INodeType {
 		group: ['trigger'],
 		version: 1,
 		subtitle: '={{$parameter["events"].join(", ")}}',
-		description: 'Starts the workflow when a booking, guest or till check changes in Gaplessly',
+		description: 'Starts the workflow when a booking, guest, till check or enquiry changes in Gaplessly, or a guest sends a message',
 		defaults: { name: 'Gaplessly Trigger' },
 		inputs: [],
 		outputs: [NodeConnectionTypes.Main],
@@ -42,8 +43,11 @@ export class GaplesslyTrigger implements INodeType {
 					{ name: 'Booking Created', value: 'booking.created' },
 					{ name: 'Booking Updated', value: 'booking.updated', description: 'Moved, status, party or staff changed, or the guest reconfirmed' },
 					{ name: 'Check Updated', value: 'check.updated', description: 'Table bookings only: a till check opened, or its total, status or covers changed' },
+					{ name: 'Enquiry Created', value: 'enquiry.created', description: 'Table bookings only: a big group sent an enquiry' },
+					{ name: 'Enquiry Updated', value: 'enquiry.updated', description: 'Table bookings only: an enquiry was marked open, won or lost, or became a booking' },
 					{ name: 'Guest Created', value: 'guest.created' },
 					{ name: 'Guest Merged', value: 'guest.merged' },
+					{ name: 'Message Received', value: 'message.received', description: 'A guest sent a message, with its text. Needs the messages:read scope.' },
 				],
 			},
 		],
@@ -74,8 +78,12 @@ export class GaplesslyTrigger implements INodeType {
 					try {
 						await gaplesslyRequest.call(this, 'DELETE', `/webhooks/${encodeURIComponent(String(data.webhookId))}`);
 					} catch (error) {
-						// Already gone (404) is the state we want.
-						if (!String((error as Error).message).includes('404')) return false;
+						// Already gone (404) is the state we want: a rotated key or an
+						// endpoint removed on the Developer page. The status is in
+						// httpCode; the message is the API's own sentence
+						// (GenericFunctions.ts), so it never says 404. Keeping the id
+						// here made checkExists true forever and nothing re-subscribed.
+						if ((error as NodeApiError).httpCode !== '404') return false;
 					}
 				}
 				delete data.webhookId;

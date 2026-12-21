@@ -36,7 +36,7 @@ Switch to a live key once the workflow does what you expect.
 | Availability | Check free times for a local date, party size or service and staff member | `availability:read` |
 | Booking | Create, Update (time, party size, notes), Cancel, Get Many (a local date range) | `reservations:*` or `appointments:*` |
 | Booking, table reservations only | Update Status (seated, completed, no-show, undo a seat), Move Table, Seat Walk-In, Record Check, Get Checks | `reservations:write` / `:read` |
-| Event | Get a booking, guest or till check event by its ID, as Gaplessly sent it | `webhooks:write` + the event's read scope |
+| Event | Get a booking, guest, till check, message or enquiry event by its ID, as Gaplessly sent it | `webhooks:write` + the event's read scope |
 | Guest | Find (by email, or phone compared by digits), Get Many | `clients:read` |
 | Organization | Get | `organization:read` |
 | Service, Staff Member | Get Many (appointments) | `services:read`, `providers:read` |
@@ -46,7 +46,7 @@ Every key also needs `organization:read`, which the node uses to tell the two ki
 
 ### Gaplessly Trigger
 
-Starts a workflow when a booking is created, updated or cancelled, a guest is created or merged, or (table reservations) a till check opens or changes. Activating the workflow registers a webhook on your account; deactivating it removes it. Needs `webhooks:write` and the read scope for the events you pick.
+Starts a workflow when a booking is created, updated or cancelled, a guest is created or merged, a guest sends a message (`message.received`, which carries the text and needs `messages:read`), or (table reservations) a till check opens or changes or a group enquiry arrives or changes (`enquiry.created`, `enquiry.updated`). Activating the workflow registers a webhook on your account; deactivating it removes it. Needs `webhooks:write` and the read scope for the events you pick.
 
 ## Usage
 
